@@ -1,8 +1,4 @@
 # nfl-separation-kinematics-10hz
-Evaluación de receptores novatos de la NFL usando cinemática de quiebre a 10 Hz, Autoencoders 1D y modelos predictivos LOOCV Zero-Leakage ponderados por snaps.
-
-
-# nfl-separation-kinematics-10hz
 
 Evaluación de receptores novatos (WR) de la NFL utilizando cinemática de quiebre a **10 Hz** (suavizado Savitzky-Golay), **Autoencoders Convolucionales 1D** y validación predictiva **LOOCV Zero-Leakage** ponderada por volumen de snaps.
 
