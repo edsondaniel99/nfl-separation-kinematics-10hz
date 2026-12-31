@@ -81,3 +81,45 @@ nfl-separation-kinematics-10hz/
 ├── .gitignore
 ├── LICENSE
 └── README.md
+
+## Reproducibilidad Local
+
+Sigue estos pasos para ejecutar el proyecto y reproducir todos los resultados y figuras en tu máquina local:
+
+### 1. Clonar el repositorio
+```bash
+git clone [https://github.com/edsondaniel99/nfl-separation-kinematics-10hz.git](https://github.com/edsondaniel99/nfl-separation-kinematics-10hz.git)
+cd nfl-separation-kinematics-10hz
+```
+
+### 2. Crear y activar un entorno virtual (`venv`)
+* **En Windows (PowerShell):**
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+* **En macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar dependencias
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Preparar los datos crudos
+Por motivos de tamaño y licencia, los archivos crudos de la NFL **no están incluidos** en este repositorio. Crea una carpeta llamada `data/` en la raíz del proyecto y coloca ahí estos 5 archivos CSV:
+
+* `players.csv`
+* `games.csv`
+* `player_play.csv`
+* `combine_results.csv`
+* `combine_tracking.csv`
+
+*(Opcional: si guardas los CSV en otra ruta, define la variable de entorno `NFL_DATA_DIR` apuntando a esa carpeta).*
+
+### 5. Ejecutar el cuaderno
+Abre `nfl_separation_kinematics_10hz.ipynb` en Jupyter o VS Code, selecciona el kernel de tu entorno virtual (`.venv`) y ejecuta todas las celdas en orden. El script detecta automáticamente el entorno local y guarda los resultados y las 5 figuras en `data/`.
