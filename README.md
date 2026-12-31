@@ -81,7 +81,7 @@ nfl-separation-kinematics-10hz/
 ├── .gitignore
 ├── LICENSE
 └── README.md
-
+```
 ## Reproducibilidad Local
 
 Sigue estos pasos para ejecutar el proyecto y reproducir todos los resultados y figuras en tu máquina local:
@@ -90,7 +90,7 @@ Sigue estos pasos para ejecutar el proyecto y reproducir todos los resultados y 
 ```bash
 git clone [https://github.com/edsondaniel99/nfl-separation-kinematics-10hz.git](https://github.com/edsondaniel99/nfl-separation-kinematics-10hz.git)
 cd nfl-separation-kinematics-10hz
-```
+
 
 ### 2. Crear y activar un entorno virtual (`venv`)
 * **En Windows (PowerShell):**
