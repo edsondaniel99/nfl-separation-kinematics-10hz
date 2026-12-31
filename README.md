@@ -1,24 +1,30 @@
 # nfl-separation-kinematics-10hz
 
-Evaluación de receptores novatos (WR) de la NFL utilizando cinemática de quiebre a **10 Hz** (suavizado Savitzky-Golay), **Autoencoders Convolucionales 1D** y validación predictiva **LOOCV Zero-Leakage** ponderada por volumen de snaps.
+Evaluación predictiva de receptores novatos (WR) de la NFL mediante cinemática de quiebre a **10 Hz** (suavizado Savitzky-Golay), **Autoencoders Convolucionales 1D** y validación cruzada **LOOCV Zero-Leakage** ponderada por volumen de snaps.
 
 ---
 
-## Resumen Ejecutivo
+## 1. Resumen Ejecutivo
 
-Los prospectos de rondas altas frecuentemente omiten pruebas de agilidad en el NFL Combine (como el *3-Cone Drill*), mientras que el *40-Yard Dash* no captura la capacidad real de generar separación en cortes. Este proyecto demuestra que:
+Los prospectos de rondas altas frecuentemente omiten pruebas de agilidad en el NFL Combine (como el *3-Cone Drill*), mientras que el *40-Yard Dash* no captura la capacidad real de generar separación en rutas de quiebre. Este proyecto demuestra que:
 
-1. **Cobertura del 100%:** Los receptores novatos activos (`N = 62`, 251 intentos y 13,891 fotogramas a 10 Hz) cuentan con rastreo óptico en rutas de quiebre, superando el sesgo de omisión del cronómetro tradicional.
-2. **El mito del cronómetro (`N = 57`):**
-   * **40-Yard Dash (velocidad máxima):** `r = -0.044`, `p = 0.7428` *(sin señal estadística en quiebres `MAN_COVERAGE`)*.
-   * **10-Yard Split (arranque 0-10 yd):** `r = -0.386`, `p = 0.0030` *(señal significativa)*.
-3. **Valor agregado de la física a 10 Hz:** El modelo híbrido que combina `ten_yd_split` con el índice biomecánico intra-fold `I_Quiebre_10Hz` (derivado del *jerk* de frenado, radio de curvatura mínimo y aceleración de salida) supera al enfoque tradicional en el **78.3%** de las muestras *bootstrap* (1,000 iteraciones).
+* **Cobertura del 100%:** Todos los receptores novatos activos (`N = 62`, 251 intentos y 13,891 fotogramas a 10 Hz) cuentan con rastreo óptico en rutas de quiebre, eliminando el sesgo de omisión del cronómetro tradicional.
+* **El mito del cronómetro (`N = 57`):**
+  * **40-Yard Dash (velocidad máxima):** `r = -0.044`, `p = 0.7428` *(sin señal estadística en quiebres bajo cobertura personal `MAN_COVERAGE`)*.
+  * **10-Yard Split (arranque 0–10 yd):** `r = -0.386`, `p = 0.0030` *(señal estadísticamente significativa)*.
+* **Valor agregado de la física a 10 Hz:** El modelo híbrido que combina `ten_yd_split` con el índice biomecánico intra-fold `I_Quiebre_10Hz` (derivado del *jerk* de frenado, radio de curvatura mínimo y aceleración de salida) supera al modelo tradicional en el **78.3%** de las muestras *bootstrap* (1,000 iteraciones).
 
 ---
 
-## Resultados de Validación LOOCV Zero-Leakage (`N = 57`)
+## 2. Metodología
 
-Todas las transformaciones (estandarización Z-score intra-drill, escalado, entrenamiento del 1D-CAE y regresión Ridge ponderada por snaps) se ejecutaron estrictamente dentro de cada *fold* de `LeaveOneOut`.
+1. **Ingestión y Auditoría (Polars):** Carga perezosa (*lazy scanning*) para aislar receptores novatos activos (`>= 50` snaps en temporada regular) y sus rutas objetivo a 10 Hz (`SLANT_ROUTE_LEFT`, `DAGGER_ROUTE_LEFT`, `CURL_ROUTE_RIGHT`, `COMEBACK_ROUTE_RIGHT`).
+2. **Motor Cinemático 10 Hz (SciPy):** Suavizado Savitzky-Golay (`window_length=5, polyorder=2`) para evitar amplificación de ruido en derivadas, detección automática del vértice (*apex*) y extracción tanto de métricas físicas escalares como de tensores espacio-temporales `(4 canales × 20 fotogramas)`.
+3. **Modelado y Validación Zero-Leakage (Scikit-learn & PyTorch):** Todas las transformaciones —estandarización Z-score intra-drill, escalado `StandardScaler`, entrenamiento del 1D-CAE (`BiomechConv1DAutoencoder`) y regresión `Ridge` ponderada por volumen de snaps— se ejecutan estrictamente dentro de cada *fold* de `LeaveOneOut`.
+
+---
+
+## 3. Resultados de Validación LOOCV Zero-Leakage (`N = 57`)
 
 | Modelo (LOOCV Ponderado) | MAE (yd) | RMSE (yd) | r_LOOCV | p_valor |
 | :--- | :---: | :---: | :---: | :---: |
@@ -27,11 +33,12 @@ Todas las transformaciones (estandarización Z-score intra-drill, escalado, entr
 | 3. Híbrido Deep Learning 4D (1D-CAE) | 0.2271 | 0.3110 | +0.257 | 0.0534 |
 | 4. Híbrido Latente Anidado 1D | 0.2247 | 0.3094 | +0.209 | 0.1186 |
 
-* **Ganancia neta de correlación ($\Delta r$):** `+0.034` | IC 95%: `[-0.077, +0.111]`
+* **Ganancia neta de correlación (Δr):** `+0.034` | IC 95%: `[-0.077, +0.111]`
+* **Estabilidad Bootstrap (1,000 iteraciones):** Física Manual 10 Hz supera al Tradicional en el **78.3%** de las muestras.
 
 ---
 
-## Top 6 Receptores Día 3 / UDFA por Eficiencia Biomecánica
+## 4. Top 6 Receptores Día 3 / UDFA por Eficiencia Biomecánica
 
 | Jugador | Draft Year | Ronda | Snaps MAN | 10-Yard Split (s) | I_Quiebre_10Hz (OOF) | Predicción Física (yd) | Separación Real MAN (yd) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -44,7 +51,7 @@ Todas las transformaciones (estandarización Z-score intra-drill, escalado, entr
 
 ---
 
-## Evidencia Visual
+## 5. Evidencia Visual
 
 1. **Cobertura de Scouting (10 Hz vs. Combine tradicional)**  
    ![Cobertura Scouting WR](docs/images/fig_01_cobertura_scouting_wr.png)
@@ -63,7 +70,7 @@ Todas las transformaciones (estandarización Z-score intra-drill, escalado, entr
 
 ---
 
-## Estructura del Repositorio
+## 6. Estructura del Repositorio
 
 ```text
 nfl-separation-kinematics-10hz/
@@ -82,35 +89,38 @@ nfl-separation-kinematics-10hz/
 ├── LICENSE
 └── README.md
 ```
-## Reproducibilidad Local
 
-Sigue estos pasos para ejecutar el proyecto y reproducir todos los resultados y figuras en tu máquina local:
+---
 
-### 1. Clonar el repositorio
+## 7. Reproducibilidad Local
+
+Sigue estos pasos en orden para ejecutar el cuaderno y reproducir todos los resultados y figuras en tu equipo:
+
+### Paso 1. Clonar el repositorio
 ```bash
 git clone [https://github.com/edsondaniel99/nfl-separation-kinematics-10hz.git](https://github.com/edsondaniel99/nfl-separation-kinematics-10hz.git)
 cd nfl-separation-kinematics-10hz
+```
 
-
-### 2. Crear y activar un entorno virtual (`venv`)
-* **En Windows (PowerShell):**
+### Paso 2. Crear y activar un entorno virtual (`venv`)
+* **Windows (PowerShell):**
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
-* **En macOS / Linux:**
+* **macOS / Linux:**
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Instalar dependencias
+### Paso 3. Instalar dependencias
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Preparar los datos crudos
+### Paso 4. Preparar los datos crudos
 Por motivos de tamaño y licencia, los archivos crudos de la NFL **no están incluidos** en este repositorio. Crea una carpeta llamada `data/` en la raíz del proyecto y coloca ahí estos 5 archivos CSV:
 
 * `players.csv`
@@ -118,8 +128,3 @@ Por motivos de tamaño y licencia, los archivos crudos de la NFL **no están inc
 * `player_play.csv`
 * `combine_results.csv`
 * `combine_tracking.csv`
-
-*(Opcional: si guardas los CSV en otra ruta, define la variable de entorno `NFL_DATA_DIR` apuntando a esa carpeta).*
-
-### 5. Ejecutar el cuaderno
-Abre `nfl_separation_kinematics_10hz.ipynb` en Jupyter o VS Code, selecciona el kernel de tu entorno virtual (`.venv`) y ejecuta todas las celdas en orden. El script detecta automáticamente el entorno local y guarda los resultados y las 5 figuras en `data/`.
