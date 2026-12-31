@@ -1,0 +1,5 @@
+Modelo (LOOCV Ponderado),MAE (yd),RMSE (yd),r_LOOCV,p_valor
+1. Tradicional (40yd + 10yd),0.2188,0.2995,0.252,0.0584
+2. Híbrido Física Manual (10 Hz),0.2271,0.3032,0.297,0.0247
+3. Híbrido Deep Learning 4D (1D-CAE),0.2271,0.311,0.257,0.0534
+4. Híbrido Latente Anidado 1D,0.2247,0.3094,0.209,0.1186
